@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 2: Numbers & Age - Interactive Slides</title>
+    <style>
+        :root {
+            --bg-color: #f0fdf4;
+            --primary-color: #4ade80;
+            --secondary-color: #3b82f6;
+            --accent-color: #f43f5e;
+            --card-bg: #ffffff;
+            --text-dark: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e0f2fe;
+            display: flex;
+            flex-direction: column;
+            align-content: center;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Presentation Container */
+        .presentation-container {
+            width: 900px;
+            height: 560px;
+            background: var(--bg-color);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Slides Holder */
+        .slides-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #4b5563;
+            text-align: center;
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            height: 60px;
+            background: #ffffff;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-accent { background: var(--accent-color); }
+        .btn-accent:hover { background: #e11d48; }
+        .btn-success { background: var(--primary-color); color: #1f2937; }
+        .btn-success:hover { background: #22c55e; }
+
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: background 0.3s;
+        }
+
+        .dot.active {
+            background: var(--secondary-color);
+            width: 20px;
+            border-radius: 5px;
+        }
+
+        /* Grid Cards (Slide 2, 3, 5) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-height: 380px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .grid-large {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .sound-card {
+            background: white;
+            border: 2px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .sound-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            background: #f0fdf4;
+        }
+
+        .sound-card .en {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #166534;
+        }
+
+        .sound-card .id {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .sound-icon {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+
+        /* Info Box Layout (Slide 4) */
+        .split-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .info-card {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid var(--secondary-color);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .info-card.ordinal {
+            border-left-color: var(--accent-color);
+        }
+
+        .info-card ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .info-card li {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        /* Matching Game (Slide 6) */
+        .matching-box {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            gap: 40px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 45%;
+        }
+
+        .match-item {
+            background: white;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .match-item:hover {
+            background: #eff6ff;
+            border-color: var(--secondary-color);
+        }
+
+        .match-item.selected {
+            background: #dbeafe;
+            border-color: var(--secondary-color);
+            transform: scale(1.02);
+        }
+
+        .match-item.correct {
+            background: #dcfce7;
+            border-color: var(--primary-color);
+            cursor: not-allowed;
+        }
+
+        /* Character Switcher (Slide 7) */
+        .character-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            width: 320px;
+            position: relative;
+        }
+
+        .char-img-container {
+            width: 160px;
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .char-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .age-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        /* Dialogue Box (Slide 8) */
+        .dialogue-container {
+            width: 80%;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .dialogue-line {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .dialogue-line strong {
+            color: var(--secondary-color);
+        }
+
+        /* Challenge (Slide 9) */
+        .challenge-box {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .challenge-card {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .challenge-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Quiz Box (Slide 11) */
+        .quiz-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 80%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quiz-btn {
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .quiz-btn.correct {
+            background: #dcfce7;
+            border-color: var(--primary-color);
+            color: #15803d;
+        }
+
+        .quiz-btn.wrong {
+            background: #fee2e2;
+            border-color: var(--accent-color);
+            color: #b91c1c;
+        }
+
+        .tutor-note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            text-align: left;
+            color: #78350f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        <div class="slides-wrapper">
+            
+            <!-- SLIDE 1: COVER -->
+            <div class="slide active" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+                <span style="font-size: 4rem;">🔢</span>
+                <h1>Lesson 2: Numbers & Age</h1>
+                <h2>Belajar Angka dan Umur dalam Bahasa Inggris</h2>
+                <div style="margin-top: 30px; background: white; padding: 10px 20px; border-radius: 30px; font-weight: bold; color: #16a34a;">
+                    Kelas Privat Dasar - Khusus Kelas 4 SD
+                </div>
+            </div>
+
+            <!-- SLIDE 2: CARDINAL NUMBERS 1-20 -->
+            <div class="slide">
+                <h2>Angka 1 - 20 (Cardinal Numbers)</h2>
+                <p>Klik kartu untuk mendengarkan cara pengucapannya!</p>
+                <div class="grid-container" id="grid-1-20">
+                    <!-- Dinamis via JS -->
+                </div>
+            </div>
+
+            <!-- SLIDE 3: NUMBERS KELIPATAN BESAR -->
+            <div class="slide">
+                <h2>Angka Puluhan & Kelompok Besar</h2>
+                <p>Klik kartu untuk mendengarkan angka-angka besar!</p>
+                <div class="grid-container grid-large" id="grid-large-numbers">
+                    <!-- Dinamis via JS -->
+                </div>
+            </div>
+
+            <!-- SLIDE 4: CARDINAL VS ORDINAL -->
+            <div class="slide">
+                <h2>Jenis Angka dalam Bahasa Inggris</h2>
+                <p>Ada dua cara penyebutan angka yang punya fungsi berbeda:</p>
+                <div class="split-layout">
+                    <div class="info-card">
+                        <h3>1. Cardinal Number</h3>
+                        <p style="text-align:left; font-size:0.9rem; width:100%; margin: 5px 0;">Digunakan untuk menghitung <b>Jumlah</b> atau menyatakan <b>Usia</b>.</p>
+                        <ul>
+                            <li><b>One</b> (Satu)</li>
+                            <li><b>Two</b> (Dua)</li>
+                            <li><b>Ten</b> (Sepuluh)</li>
+                        </ul>
+                        <div class="tutor-note" style="margin-top:25px;">📢 Contoh: "I have <b>five</b> balls" atau "I am <b>nine</b> years old."</div>
+                    </div>
+                    <div class="info-card ordinal">
+                        <h3>2. Ordinal Number</h3>
+                        <p style="text-align:left; font-size:0.9rem; width:100%; margin: 5px 0;">Digunakan untuk menyatakan <b>Urutan, Peringkat,</b> atau <b>Tanggal</b>.</p>
+                        <ul>
+                            <li><b>1st - First</b> (Pertama/Kesatu)</li>
+                            <li><b>2nd - Second</b> (Kedua)</li>
+                            <li><b>3rd - Third</b> (Ketiga)</li>
+                        </ul>
+                        <div class="tutor-note" style="margin-top:25px;">📢 Contoh: "I am in the <b>fourth</b> grade" (Saya kelas 4).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: ORDINAL CARDS -->
+            <div class="slide">
+                <h2>Kartu Urutan (Ordinal Numbers)</h2>
+                <p>Klik kartu untuk mendengar perbedaannya dengan angka biasa!</p>
+                <div class="grid-container" id="grid-ordinal">
+                    <!-- Dinamis via JS -->
+                </div>
+            </div>
+
+            <!-- SLIDE 6: MATCHING GAME -->
+            <div class="slide">
+                <h2>Game: Pasangkan Angka!</h2>
+                <p>Klik satu kotak di Kiri, lalu klik pasangannya yang cocok di Kanan!</p>
+                <div class="matching-box">
+                    <div class="match-column" id="col-left">
+                        <!-- Dinamis via JS -->
+                    </div>
+                    <div class="match-column" id="col-right">
+                        <!-- Dinamis via JS -->
+                    </div>
+                </div>
+                <div id="match-feedback" style="margin-top:15px; font-weight:bold; color: #16a34a;"></div>
+            </div>
+
+            <!-- SLIDE 7: CARDINAL NUMBER UTK USIA -->
+            <div class="slide">
+                <h2>Penggunaan Angka Pada Usia</h2>
+                <p>Untuk menanyakan umur, kita gunakan kalimat tanya di bawah ini:</p>
+                <div style="background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); width: 80%;">
+                    <div style="font-size: 1.4rem; font-weight: bold; color: var(--accent-color); margin-bottom: 10px;">
+                        "How old are you?"
+                    </div>
+                    <div style="color: #6b7280; font-style: italic; margin-bottom: 15px;">
+                        Artinya: Berapa usiamu?
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 15px 0;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: var(--secondary-color); margin-bottom: 5px;">
+                        "I am <span style="background: #fef08a; padding: 2px 8px; border-radius: 5px;">nine</span> years old."
+                    </div>
+                    <div style="color: #6b7280; font-style: italic;">
+                        Artinya: Saya berusia sembilan tahun.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: CHARACTER SWITCHER GAME -->
+            <div class="slide">
+                <h2>Tebak Umur Karakter</h2>
+                <p>Tutor bertanya: <i>"How old are you?"</i>, Siswa menjawab sesuai data kartu!</p>
+                
+                <div class="character-display">
+                    <div class="age-badge" id="char-age">9 Years Old</div>
+                    <div class="char-img-container">
+                        <img src="" id="char-pic" class="char-img" alt="Karakter">
+                    </div>
+                    <h3 id="char-name" style="color: var(--secondary-color);">Doraemon</h3>
+                    <button class="btn btn-accent" id="btn-next-char" style="margin-top:15px; width:100%;">🔄 Ganti Karakter</button>
+                </div>
+                <div class="tutor-note" style="width:80%;">
+                    <b>💡 Panduan Tutor:</b> Tekan tombol ganti karakter. Setiap berganti gambar, tanyakan secara lisan: <i>"How old is [Nama Tokoh]?"</i> tuntun siswa menjawab lengkap: <i>"He/She is [Angka] years old."</i>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: PERCAKAPAN TENTANG ANGKA -->
+            <div class="slide">
+                <h2>Percakapan (Dialogue)</h2>
+                <p>Ayo ikuti percakapan singkat antara Budi dan Kakak Tutor ini!</p>
+                <div class="dialogue-container">
+                    <div class="dialogue-line">
+                        <strong>Tutor:</strong> "Hello Budi! I have a question. <b>How old</b> are you?"
+                    </div>
+                    <div class="dialogue-line">
+                        <strong>Budi:</strong> "Hello Miss! I am <b>ten</b> years old."
+                    </div>
+                    <div class="dialogue-line">
+                        <strong>Tutor:</strong> "Great! And what grade are you in?"
+                    </div>
+                    <div class="dialogue-line">
+                        <strong>Budi:</strong> "I am in the <b>fourth</b> grade of elementary school."
+                    </div>
+                </div>
+                <div class="tutor-note" style="width:80%;">
+                    <b>💡 Latihan Bicara:</b> Berbagi peran! Tutor menjadi 'Tutor', Siswa membaca bagian 'Budi'. Latih kejelasan pengucapan kata <b>ten</b> (cardinal) dan <b>fourth</b> (ordinal).
+                </div>
+            </div>
+
+            <!-- SLIDE 10: THE 3-WORD CHALLENGE -->
+            <div class="slide">
+                <h2>The 3-Word Challenge!</h2>
+                <p>Mengenal perbedaan jenis kata melalui benda di sekitar kita</p>
+                <div class="challenge-box">
+                    <div class="challenge-card" style="border-top: 4px solid var(--secondary-color);">
+                        <div class="challenge-emoji">⚽</div>
+                        <h4 style="color:var(--secondary-color);">Noun (Kata Benda)</h4>
+                        <p style="width:100%; font-size:1.1rem; font-weight:bold; margin: 10px 0;">Ball</p>
+                        <span style="font-size:0.85rem; color:#6b7280;">Contoh: "This is a ball."</span>
+                    </div>
+                    <div class="challenge-card" style="border-top: 4px solid var(--primary-color);">
+                        <div class="challenge-emoji">🔢</div>
+                        <h4 style="color:#16a34a;">Verb (Kata Kerja)</h4>
+                        <p style="width:100%; font-size:1.1rem; font-weight:bold; margin: 10px 0;"><b>Count</b></p>
+                        <span style="font-size:0.85rem; color:#6b7280;">Contoh: "I <b>count</b> the balls."</span>
+                    </div>
+                    <div class="challenge-card" style="border-top: 4px solid var(--accent-color);">
+                        <div class="challenge-emoji">📦</div>
+                        <h4 style="color:var(--accent-color);">Adjective (Sifat)</h4>
+                        <p style="width:100%; font-size:1.1rem; font-weight:bold; margin: 10px 0;">Many</p>
+                        <span style="font-size:0.85rem; color:#6b7280;">Siswa Lengkapi: <br>"There are <b>many</b> __ balls."</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: DUOLINGO KUIS TIME -->
+            <div class="slide">
+                <h2>🦉 DUOLINGO TIME! (Kuis Pendek)</h2>
+                <p>Pilih jawaban yang paling tepat untuk menguji memorimu!</p>
+                <div class="quiz-box">
+                    <div id="quiz-question" style="font-size:1.2rem; font-weight:bold; margin-bottom:15px;">
+                        Pertanyaan akan muncul di sini...
+                    </div>
+                    <div class="quiz-options" id="quiz-answers">
+                        <!-- Pilihan tombol dimasukkan via JS -->
+                    </div>
+                    <div id="quiz-feedback" style="margin-top:15px; font-weight:bold;"></div>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: THANK YOU -->
+            <div class="slide" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);">
+                <span style="font-size: 5rem;">🌟</span>
+                <h1>Thank You for Today!</h1>
+                <h2 style="color: var(--secondary-color); margin-top:10px;">Kamu Luar Biasa!</h2>
+                <p>Sampai jumpa di Lesson 3! Jangan lupa sebutkan angkamu di rumah ya!</p>
+            </div>
+
+        </div>
+
+        <!-- CONTROLS BAR AT THE BOTTOM -->
+        <div class="controls">
+            <button class="btn" id="btn-prev" disabled>⬅️ Kembali</button>
+            <div class="progress-dots" id="dots-container">
+                <!-- Diisi otomatis oleh JS -->
+            </div>
+            <button class="btn btn-success" id="btn-next">Lanjut ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // DATA MATERI
+        const cardinal1To20 = [
+            {en: "One", id: "Satu"}, {en: "Two", id: "Dua"}, {en: "Three", id: "Tiga"}, 
+            {en: "Four", id: "Empat"}, {en: "Five", id: "Lima"}, {en: "Six", id: "Enam"}, 
+            {en: "Seven", id: "Tujuh"}, {en: "Eight", id: "Delapan"}, {en: "Nine", id: "Sembilan"}, 
+            {en: "Ten", id: "Sepuluh"}, {en: "Eleven", id: "Sebelas"}, {en: "Twelve", id: "Dua Belas"}, 
+            {en: "Thirteen", id: "Tiga Belas"}, {en: "Fourteen", id: "Empat Belas"}, {en: "Fifteen", id: "Lima Belas"}, 
+            {en: "Sixteen", id: "Enam Belas"}, {en: "Seventeen", id: "Tujuh Belas"}, {en: "Eighteen", id: "Delapan Belas"}, 
+            {en: "Nineteen", id: "Sembilan Belas"}, {en: "Twenty", id: "Dua Puluh"}
+        ];
+
+        const largeNumbers = [
+            {en: "Ten", id: "10"}, {en: "Twenty", id: "20"}, {en: "Thirty", id: "30"}, 
+            {en: "Forty", id: "40"}, {en: "Fifty", id: "50"}, {en: "Sixty", id: "60"}, 
+            {en: "Seventy", id: "70"}, {en: "Eighty", id: "80"}, {en: "Ninety", id: "90"}, 
+            {en: "One Hundred", id: "100"}, {en: "One Thousand", id: "1.000"}, 
+            {en: "Ten Thousand", id: "10.000"}, {en: "One Hundred Thousand", id: "100.000"}, 
+            {en: "One Million", id: "1.000.000"}, {en: "One Billion", id: "1.000.000.000"}
+        ];
+
+        const ordinalNumbers = [
+            {en: "1st - First", id: "Kesatu"}, {en: "2nd - Second", id: "Kedua"}, 
+            {en: "3rd - Third", id: "Ketiga"}, {en: "4th - Fourth", id: "Keempat"}, 
+            {en: "5th - Fifth", id: "Kelima"}, {en: "6th - Sixth", id: "Keenam"}, 
+            {en: "7th - Seventh", id: "Ketujuh"}, {en: "8th - Eighth", id: "Kedelapan"}, 
+            {en: "9th - Ninth", id: "Kesembilan"}, {en: "10th - Tenth", id: "Kesepuluh"}
+        ];
+
+        const characters = [
+            {name: "Doraemon", age: "9 Years Old", img: "https://icon2.cleanpng.com/lnd/20250121/hv/213184fa80c08737a6b7c01b00ba35.webp"},
+            {name: "Naruto", age: "12 Years Old", img: "https://banner2.cleanpng.com/cb2/gvo/dqg/a4khl8p7y.webp"},
+            {name: "Dora The Explorer", age: "7 Years Old", img: "https://banner2.cleanpng.com/cb3/zzw/knn/vv1mvgoa1.webp"},
+            {name: "Nobita", age: "10 Years Old", img: "https://banner2.cleanpng.com/lnd/20241120/by/0000a4814eb5c5ddc8bcc8f51a0193.webp"}
+        ];
+
+        const quizQuestions = [
+            {q: "Bahasa Inggris dari angka '13' (Tiga belas) adalah...", a: ["Thirteen", "Thirty", "Three", "Third"], correct: 0},
+            {q: "Siswa kelas 4 SD menggunakan jenis urutan (Ordinal Number), yaitu...", a: ["Four", "Fourteen", "Fourth", "Forty"], correct: 2},
+            {q: "Lengkapi: 'I am nine ______ old' (Saya berumur 9 tahun)", a: ["years", "days", "years old", "old year"], correct: 2}
+        ];
+
+        // STATE PRESENTASI
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentCharIndex = 0;
+        let currentQuizIndex = 0;
+
+        // SPEECH SYNTHESIS FUNCTION (Suara Klik)
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Menghentikan suara sebelumnya jika ada
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // Sedikit diperlambat untuk anak-anak
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // GENERATE CARDS DOM
+        function createCards(data, elementId) {
+            const container = document.getElementById(elementId);
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'sound-card';
+                card.innerHTML = `<span class="sound-icon">🔊</span><div class="en">${item.en}</div><div class="id">${item.id}</div>`;
+                card.addEventListener('click', () => speakText(item.en.replace(/^\d+(st|nd|rd|th)\s*-\s*/, '')));
+                container.appendChild(card);
+            });
+        }
+
+        // INITIALIZE CARDS
+        createCards(cardinal1To20, 'grid-1-20');
+        createCards(largeNumbers, 'grid-large-numbers');
+        createCards(ordinalNumbers, 'grid-ordinal');
+
+        // SLIDE NAVIGATION ENGINE
+        function updateSlides() {
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+                if(idx === currentSlide) slide.classList.add('active');
+            });
+
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === slides.length - 1;
+
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.remove('active');
+                if(idx === currentSlide) dot.classList.add('active');
+            });
+        }
+
+        // CREATE NAVIGATION DOTS
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (idx === 0 ? ' active' : '');
+            dotsContainer.appendChild(dot);
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if(currentSlide < slides.length - 1) { currentSlide++; updateSlides(); }
+        });
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            if(currentSlide > 0) { currentSlide--; updateSlides(); }
+        });
+
+        // SLIDE 6: MATCHING GAME ENGINE
+        const leftData = [{id: 1, text: "5 (Jumlah)"}, {id: 2, text: "Ke-5 (Juara)"}, {id: 3, text: "20 (Jumlah)"}, {id: 4, text: "Ke-2 (Urutan)"}];
+        const rightData = [{target: 2, text: "Fifth (5th)"}, {target: 1, text: "Five"}, {target: 4, text: "Second (2nd)"}, {target: 3, text: "Twenty"}];
+        let selectedLeft = null;
+
+        function initMatchingGame() {
+            const leftCol = document.getElementById('col-left');
+            const rightCol = document.getElementById('col-right');
+            leftCol.innerHTML = ''; rightCol.innerHTML = '';
+
+            leftData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerText = item.text;
+                div.dataset.id = item.id;
+                div.onclick = () => {
+                    document.querySelectorAll('#col-left .match-item').forEach(el => el.classList.remove('selected'));
+                    div.classList.add('selected');
+                    selectedLeft = item.id;
+                };
+                leftCol.appendChild(div);
+            });
+
+            rightData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerText = item.text;
+                div.dataset.target = item.target;
+                div.onclick = () => {
+                    if(!selectedLeft) {
+                        document.getElementById('match-feedback').innerText = "Klik bagian kiri dulu, Sayang! 😊";
+                        return;
+                    }
+                    if(parseInt(div.dataset.target) === selectedLeft) {
+                        div.classList.add('correct');
+                        document.querySelector(`[data-id='${selectedLeft}']`).classList.add('correct');
+                        document.getElementById('match-feedback').innerText = "Hebat! Benar 🎉";
+                        selectedLeft = null;
+                    } else {
+                        document.getElementById('match-feedback').innerText = "Oops, coba pasangkan dengan yang lain! ❌";
+                    }
+                };
+                rightCol.appendChild(div);
+            });
+        }
+        initMatchingGame();
+
+        // SLIDE 8: CHARACTER SWITCHER ENGINE
+        function updateCharacter() {
+            const char = characters[currentCharIndex];
+            document.getElementById('char-name').innerText = char.name;
+            document.getElementById('char-age').innerText = char.age;
+            document.getElementById('char-pic').src = char.img;
+        }
+        updateCharacter();
+        document.getElementById('btn-next-char').addEventListener('click', () => {
+            currentCharIndex = (currentCharIndex + 1) % characters.length;
+            updateCharacter();
+        });
+
+        // SLIDE 11: DUOLINGO QUIZ ENGINE
+        function loadQuiz() {
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.innerText = '';
+            const quiz = quizQuestions[currentQuizIndex];
+            document.getElementById('quiz-question').innerText = quiz.q;
+            const optionsBox = document.getElementById('quiz-answers');
+            optionsBox.innerHTML = '';
+
+            quiz.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    document.querySelectorAll('.quiz-btn').forEach(b => b.disabled = true);
+                    if(idx === quiz.correct) {
+                        btn.classList.add('correct');
+                        feedback.innerHTML = "🎉 Luar Biasa! Kamu Benar. Suara burung hantu: Hoot! Hoot!";
+                        feedback.style.color = "#16a34a";
+                        setTimeout(() => {
+                            currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+                            loadQuiz();
+                        }, 2500);
+                    } else {
+                        btn.classList.add('wrong');
+                        feedback.innerHTML = "❌ Hampir benar! Ayo coba lagi.";
+                        feedback.style.color = "#ef4444";
+                        setTimeout(() => {
+                            document.querySelectorAll('.quiz-btn').forEach(b => b.disabled = false);
+                            btn.classList.remove('wrong');
+                        }, 1500);
+                    }
+                };
+                optionsBox.appendChild(btn);
+            });
+        }
+        loadQuiz();
+    </script>
+</body>
+</html>
